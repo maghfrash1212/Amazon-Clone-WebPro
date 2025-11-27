@@ -1,0 +1,85 @@
+html
+{
+    scroll-behavior: smooth;
+}
+body {
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+    padding: 40px 0;
+}
+.logo 
+{
+    width: 15%;
+}
+.login-box {
+    background: white;
+    width: 320px;
+    padding: 20px 26px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+}
+
+.login-box h2 {
+    font-size: 24px;
+    margin-bottom: 16px;
+    font-weight: normal;
+    
+}
+
+label {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+input {
+    width: 95%;
+    padding: 8px;
+    margin: 6px 0 14px 0;
+    border: 1px solid #a6a6a6;
+    border-radius: 5px;
+}
+
+.btn {
+    width: 100%;
+    background: #fbd716;
+    border: none;
+    padding: 8px;
+    border-radius: 50px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.terms {
+    font-size: 12px;
+    margin-top: 12px;
+}
+
+.help-link {
+    color: #0066c0;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.help-link:hover {
+    text-decoration: underline;
+}
+
+.login-account {
+    margin-top: 20px;
+    width: 320px;
+}
+
+.new {
+    font-size: 12px;
+    font-weight: bold;
+}
+.sep
+{
+    height: 1px;
+    background: #ddd;
+    margin: 20px 0;
+}

@@ -1,0 +1,140 @@
+*
+{
+  margin: 0;
+  padding: 0;
+}
+html
+{
+    scroll-behavior: smooth;
+}
+footer 
+{
+    margin-top: 15px;
+}
+.foot-panel1 
+{
+    background-color: #38485a;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.foot-panel1 a
+{
+    color: white;
+    font-size: 0.85rem;
+}
+/* Top Section (4 columns) */
+.foot-panel2 {
+    background-color: #242f3e;
+    color: white;
+    display: flex;
+    justify-content: center;
+    padding: 40px 0;
+  }
+  
+  .foot-panel2 ul {
+    margin: 0 40px;
+  }
+  
+  .foot-panel2 ul p {
+    font-size: 1rem;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+  
+  .foot-panel2 ul a {
+    display: block;
+    font-size: 0.85rem;
+    margin: 6px 0;
+    color: #dddddd;
+  }
+  
+  /* =====================================================
+     FOOTER PANEL 3 (اللوجو)
+  ===================================================== */
+  .foot-panel3 {
+    background-color: #242f3e;
+    border-top: 1px solid #3a4555;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .logo {
+    width: 130px;
+    height: 70px;
+  }
+  
+  /* =====================================================
+     FOOTER PANEL 4 (خدمات أمازون)
+  ===================================================== */
+  .foot-panel4 {
+    background-color: #131a23;
+    color: white;
+    padding: 40px 0 20px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  /* CONTAINER عشان نحدد العرض */
+  .footer-container {
+    width: 100%;
+    max-width: 1100px;
+    padding: 0 20px;
+  }
+  
+  /* GRID OF SERVICES */
+  #foot4 {
+    display: flex;
+    flex-direction: row;   /* علشان يبقوا جنب بعض */
+    gap: 40px;             /* مسافات بين الأعمدة */
+    align-items: flex-start;
+    flex-wrap: nowrap;     /* عشان ما ينزلوش تحت */
+}
+
+.foot-column {
+    display: flex;
+    flex-direction: column;  /* كل عمود بياخد عناصره تحت بعض */
+    gap: 8px;
+}
+
+  
+  .foot-item h4 {
+    margin: 0;
+    font-size: 0.75rem;
+    color: #fff;
+  }
+  
+  .foot-item p {
+    margin: 0 0 8px 0;
+    font-size: 0.65rem;
+    color: #ccc;
+  }
+  
+  .foot-item:hover h4,
+  .foot-item:hover p {
+    text-decoration: underline;
+    color: #fff;
+    cursor: pointer;
+  }
+  
+  
+  /* Bottom Links */
+  .pages {
+    margin-top: 30px;
+    font-size: 0.75rem;
+  }
+  
+  .pages a {
+    margin-right: 20px;
+    color: #ddd;
+  }
+  
+  .copyright {
+    margin-top: 10px;
+    font-size: 0.65rem;
+    color: #ccc;
+  }
