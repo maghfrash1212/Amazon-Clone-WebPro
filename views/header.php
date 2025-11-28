@@ -30,17 +30,93 @@
 
 
             <div class="nav-signin border">
-                <p><span>Hello,sign in</span></p>
-                <p class="nav-second">Account&Lists</p>
-            </div>
+            <?php
+                if (session_status() === PHP_SESSION_NONE) {
+                    session_start();
+                }
+            ?>
+
+                <?php if(isset($_SESSION['user_id'])): ?>
+                    <div class="dropdown">
+                        <button class="dropbtn">
+                            Hello, <?= htmlspecialchars($_SESSION['full_name']) ?>
+                        </button>
+                        <div class="dropdown-content">
+                            <a href="/AmazonProject/views/logout/index.php">Logout</a>
+                        </div>
+                    </div>
+                <?php else: ?>
+                    <div class="dropdown">
+                        <button class="dropbtn">
+                            Hello, sign in
+                        </button>
+                        <div class="dropdown-content">
+                            <a href="/AmazonProject/views/login/index.php">Login</a>
+                            <a href="/AmazonProject/views/register/index.php">Register</a>
+                        </div>
+                    </div>
+                <?php endif; ?>
+
+                </div>
+
+
+                <style>
+                /* Dropdown styling */
+                .dropdown {
+                    position: relative;
+                    display: inline-block;
+                }
+
+                .dropbtn {
+                    background: none;
+                    border: none;
+                    color: white;
+                    cursor: pointer;
+                    font-size: 14px;
+                }
+
+                .dropdown-content {
+                    display: none;
+                    position: absolute;
+                    background-color: white;
+                    min-width: 120px;
+                    box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+                    z-index: 1;
+                    right: 0;
+                }
+
+                .dropdown-content a {
+                    color: black;
+                    padding: 10px 12px;
+                    text-decoration: none;
+                    display: block;
+                    font-size: 14px;
+                }
+
+                .dropdown-content a:hover {
+                    background-color: #f1f1f1;
+                }
+
+                .dropdown:hover .dropdown-content {
+                    display: block;
+                }
+                </style>
+
             <div class="returns border">
                 <p><span>Returns</span></p>
                 <p class="nav-second">&Orders</p>
             </div>
-            <a href="/AmazonProject/views/cart/index.php?page=cart" class="nav-cart border" style="color: white;text-decoration: none;">
+            <a href="<?php
+                if(isset($_SESSION['user_id'])){
+                    echo '/AmazonProject/views/cart/index.php?page=cart';
+                } else {
+                    echo '#';
+                }
+            ?>" class="nav-cart border" id="cartLink" style="color: white;text-decoration: none;">
                 <i class="fa-solid fa-cart-shopping"></i>
-                cart
+                Cart
             </a>
+
         </div>
     
         <div class="panel">
@@ -58,3 +134,13 @@
             </div>
         </div>
     </header>
+    <script>
+document.getElementById('cartLink').addEventListener('click', function(e){
+    <?php if(!isset($_SESSION['user_id'])): ?>
+        e.preventDefault(); // يمنع الانتقال
+        alert("Please sign in to access your cart!");
+        // أو تقدر توديه على صفحة login مباشرة:
+        // window.location.href = "/AmazonProject/views/login/index.php";
+    <?php endif; ?>
+});
+</script>

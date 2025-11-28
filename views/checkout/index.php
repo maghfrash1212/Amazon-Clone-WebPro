@@ -17,15 +17,8 @@
         <!-- Address Section -->
         <div class="section">
             <h2>1. Delivery Address</h2>
-
-            <label for="name">Full name</label>
-            <input class="inputcheck" type="text" id="name">
-
             <label for="address">Address</label>
             <input class="inputcheck" type="text" id="address" placeholder="Street address, city, etc.">
-
-            <label for="phone">Phone number</label>
-            <input class="inputcheck" type="text" id="phone">
 
         </div>
 

@@ -7,8 +7,11 @@ $cart = $_SESSION['cart'] ?? [];
 
 $total = 0;
 foreach($cart as $item){
-    $total += $item['price'] * $item['qty'];
+    if (!empty($item['selected'])) {
+        $total += $item['price'] * $item['qty'];
+    }
 }
+
 ?>
 
 <!DOCTYPE html>
@@ -34,12 +37,16 @@ foreach($cart as $item){
             <?php foreach($cart as $key => $item): ?>
                 <div class="cart-item">
                     <div class="item-checkbox">
-                        <input type="checkbox" checked />
+                    <input 
+                        type="checkbox" 
+                        <?= $item['selected'] ? 'checked' : '' ?>
+                        onclick="toggleSelect(<?= $key ?>, this.checked)"
+                    >
                     </div>
 
                     <div class="item-image">
                         <img src="<?= htmlspecialchars($item['image']) ?>"
-                             onerror="this.src='/AmazonProject/public/assets/img/amazonlogowhite.png'" />
+                             onerror="this.src='/AmazonProject/public/assets/img/amazon_logo2.png'" />
                     </div>
 
                     <div class="item-info">
@@ -77,13 +84,21 @@ foreach($cart as $item){
                 <span class="summary-price"><?= $total ?> USD</span>
             </div>
 
-            <button class="checkout-btn">Proceed to checkout</button>
+            <a href="/AmazonProject/views/checkout/index.php"><button class="checkout-btn">Proceed to checkout</button></a>
         </div>
     </div>
 
 </div>
 
 <script>
+function toggleSelect(key, checked) {
+    fetch('/AmazonProject/public/cart_action.php', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'action=select&id=' + key + '&selected=' + (checked ? 1 : 0)
+    }).then(() => location.reload());
+}
+
 function updateQty(key, qty) {
     if (qty < 1) qty = 1;
     fetch('/AmazonProject/public/cart_action.php', {

@@ -3,14 +3,13 @@ ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
-// جلب product_id من الرابط
 $product_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 
 $conn = new mysqli("localhost", "root", "", "amazon_global");
 if ($conn->connect_error) die("Connection failed: " . $conn->connect_error);
 
 // جلب بيانات المنتج مع البراند والبائع
-$sql = "SELECT p.*, b.name AS brand_name, s.seller_name 
+$sql = "SELECT p.*, b.name AS brand_name, s.seller_name, s.email, s.company_name, s.rating, s.verified, s.created_at
         FROM products p
         LEFT JOIN brands b ON b.brand_id = p.brand_id
         LEFT JOIN sellers s ON s.seller_id = p.seller_id
@@ -42,8 +41,6 @@ if($res_reviews->num_rows > 0){
     }
 }
 
-
-
 $conn->close();
 ?>
 
@@ -59,14 +56,12 @@ $conn->close();
 <body>
 <div class="container">
 
-  <!-- Breadcrumb -->
   <div class="breadcrumb">
     <a href="#">Home</a> › <a href="#"><?= htmlspecialchars($product['brand_name']) ?></a> › <span><?= htmlspecialchars($product['title']) ?></span>
   </div>
 
   <div class="product-details-grid">
 
-    <!-- Left Column: Images -->
     <div class="left-column">
       <div class="main-image">
           <img 
@@ -88,8 +83,6 @@ $conn->close();
       </div>
     </div>
 
-
-    <!-- Middle Column: Product Info -->
     <div class="middle-column">
       <h1 class="title"><?= htmlspecialchars($product['title']) ?></h1>
       <div class="rating">⭐⭐⭐⭐☆</div>
@@ -99,7 +92,6 @@ $conn->close();
         <h3>Product Highlights</h3>
         <ul>
           <?php
-          // جلب المواصفات
           $conn2 = new mysqli("localhost", "root", "", "amazon_global");
           $sql_specs = "SELECT spec_name, spec_value FROM product_specifications WHERE product_id = $product_id";
           $res_specs = $conn2->query($sql_specs);
@@ -124,8 +116,6 @@ $conn->close();
         <?php if(count($reviews) > 0): ?>
             <?php foreach($reviews as $r): ?>
                 <div class="review">
-
-                    <!-- USER IMAGE + NAME -->
                     <div style="display:flex; align-items:center; gap:10px;">
                         <?php if($r['review_img']): ?>
                             <img src="<?= $r['review_img'] ?>"
@@ -135,13 +125,11 @@ $conn->close();
                         <strong><?= htmlspecialchars($r['username']) ?></strong>
                     </div>
 
-                    <!-- RATING + TITLE + DATE -->
                     <div style="display:flex; align-items:center; gap:10px; margin-top:3px;">
                         <?php
                         $rating = intval($r['rating']);
                         $date = date("M d, Y", strtotime($r['created_at']));
                         ?>
-                        
                         <div>
                             <?php for($i = 1; $i <= 5; $i++): ?>
                                 <?php if($i <= $rating): ?>
@@ -151,18 +139,14 @@ $conn->close();
                                 <?php endif; ?>
                             <?php endfor; ?>
                         </div>
-
                         <strong><?= htmlspecialchars($r['title']) ?></strong>
                     </div>
 
-                    <!-- DATE -->
                     <p style="color:#555; font-size:14px; margin:3px 0;">
                         Reviewed on <?= $date ?>
                     </p>
 
-                    <!-- COMMENT -->
                     <p><?= htmlspecialchars($r['comment']) ?></p>
-
                 </div>
             <?php endforeach; ?>
         <?php else: ?>
@@ -171,22 +155,52 @@ $conn->close();
       </div>
     </div>
 
-
-
-    <!-- Right Column: Buy Box -->
     <div class="buy-column">
-      <div class="buy-box">
-        <div class="buy-price"><?= $product['price'] . ' ' . $product['currency'] ?></div>
-        <div class="stock"><?= $product['stock'] > 0 ? 'In Stock' : 'Out of Stock' ?></div>
-        <label for="qty">Quantity:</label>
-        <select id="qty">
-          <?php for($i=1;$i<=10;$i++): ?>
-            <option value="<?= $i ?>"><?= $i ?></option>
-          <?php endfor; ?>
-        </select>
-        <a href="/AmazonProject/views/checkout/index.php?page=checkout"><button class="btn-buy">Buy Now</button></a>
-        <button class="btn-cart" onclick="addToCart(<?= $product['product_id'] ?>)">Add to Cart</button>
-        <div class="delivery">Delivery: <strong>Tomorrow</strong></div>
+  <div class="buy-box">
+    <div class="buy-price"><?= $product['price'] . ' ' . $product['currency'] ?></div>
+        <div class="stock"><?= $product['stock'] > 0 ? 'In Stock' : 'Unavailable' ?></div>
+
+            <!-- Quantity -->
+            <label for="qty">Quantity:</label>
+            <select id="qty" class="qty-select" <?= $product['stock'] == 0 ? 'disabled' : '' ?>>
+                <?php 
+                if ($product['stock'] > 0) {
+                    for ($i = 1; $i <= $product['stock']; $i++): 
+                ?>
+                    <option value="<?= $i ?>"><?= $i ?></option>
+                <?php 
+                    endfor;
+                } else {
+                    echo '<option>0</option>';
+                }
+                ?>
+            </select>
+
+            <a href="/AmazonProject/views/checkout/index.php?page=checkout">
+                <button class="btn-buy">Buy Now</button>
+            </a>
+            <button class="btn-cart" onclick="addToCart(<?= $product['product_id'] ?>, '<?= addslashes($product['title']) ?>')">Add to Cart</button>
+        </div>
+        </div>
+
+        <script>
+        function addToCart(id, title){
+            const qty = document.getElementById("qty").value;
+
+            fetch("/AmazonProject/public/cart_action.php", {
+                method: "POST",
+                headers: {"Content-Type": "application/x-www-form-urlencoded"},
+                body: "action=add&id=" + id + "&qty=" + qty
+            })
+            .then(res => res.text())
+            .then(data => {
+                alert(`✅ ${title} (Qty: ${qty}) added to cart!`);
+            })
+            .catch(err => {
+                alert("Error contacting server");
+            });
+        }
+        </script>
       </div>
     </div>
 
@@ -197,26 +211,6 @@ $conn->close();
 function changeImg(smallImg){
     document.getElementById("mainImg").src = smallImg.src;
 }
-
-function addToCart(id){
-    console.log("Button clicked, id:", id);
-
-    fetch("/AmazonProject/public/cart_action.php", {
-        method: "POST",
-        headers: {"Content-Type": "application/x-www-form-urlencoded"},
-        body: "action=add&id=" + id + "&qty=1"
-    })
-    .then(res => res.text())
-    .then(data => {
-        console.log("Response from server:", data);
-        alert(data);
-    })
-    .catch(err => {
-        console.error("Fetch error:", err);
-        alert("Error contacting server");
-    });
-}
-
 </script>
 </body>
 </html>

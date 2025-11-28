@@ -1,51 +1,82 @@
 <?php
 session_start();
 
-$conn = new mysqli("localhost", "root", "", "amazon_global");
-if ($conn->connect_error) die("Connection failed: " . $conn->connect_error);
+$action = $_POST['action'] ?? '';
+$id = intval($_POST['id'] ?? 0);
+$qty = intval($_POST['qty'] ?? 1);
 
-$id  = isset($_POST['id']) ? intval($_POST['id']) : 0;
-$qty = isset($_POST['qty']) ? intval($_POST['qty']) : 1;
+if (!isset($_SESSION['cart'])) $_SESSION['cart'] = [];
 
-$action = $_POST['action'] ?? 'add';
+// ========== ADD ITEM ==========
+if ($action === 'add') {
 
-if ($id <= 0) {
-    echo "Invalid product ID!";
-    exit;
-}
+    $conn = new mysqli("localhost", "root", "", "amazon_global");
+    if ($conn->connect_error) die("Connection failed: " . $conn->connect_error);
 
-if ($action == "add") {
-    $stmt = $conn->prepare("SELECT product_id, title, price, currency, thumbnail FROM products WHERE product_id = ?");
-    $stmt->bind_param("i", $id);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    $product = $result->fetch_assoc();
+    $sql = "SELECT product_id, title, price, currency, 
+                   (SELECT url FROM product_images WHERE product_id=p.product_id AND is_primary=1 LIMIT 1) AS image
+            FROM products p
+            WHERE product_id = $id";
+    $res = $conn->query($sql);
 
-    if (!$product) {
-        echo "Product not found!";
-        exit;
-    }
+    if($res->num_rows > 0){
+        $product = $res->fetch_assoc();
+        $product['qty'] = $qty;
+    
+        // نحدد انه selected افتراضياً
+        $product['selected'] = true;
+    
+        // لو المنتج موجود بالفعل في الكارت، نجمع الكميات
+        $found = false;
+        foreach($_SESSION['cart'] as &$item){
+            if($item['product_id'] == $id){
+                $item['qty'] += $qty;
+    
+                // لو رجع يضيفه → خليه selected بردو
+                $item['selected'] = true;
+    
+                $found = true;
+                break;
+            }
+        }
+    
+        if(!$found){
+            $_SESSION['cart'][] = $product;
+        }
+    
 
-    if (!isset($_SESSION['cart'])) $_SESSION['cart'] = [];
-
-    if (isset($_SESSION['cart'][$id])) {
-        $_SESSION['cart'][$id]['qty'] += $qty;
+        echo "added";
     } else {
-        $_SESSION['cart'][$id] = [
-            "id"       => $product['product_id'],
-            "title"    => $product['title'],
-            "price"    => $product['price'],
-            "currency" => $product['currency'],
-            "image"    => "/AmazonProject/public/assets/img/products/" . $product['thumbnail'],
-            "qty"      => $qty
-        ];
+        echo "not_found";
     }
-
-    // DEBUG: Print the cart contents and stop
-    echo "<pre>";
-    print_r($_SESSION['cart']);
-    echo "</pre>";
-    exit;
+    $conn->close();
 }
 
-// باقي الكود زي ما هو ...
+
+// ========== UPDATE QTY ==========
+if ($action === 'update') {
+    if (isset($_SESSION['cart'][$id])) {
+        $_SESSION['cart'][$id]['qty'] = max(1, $qty);
+    }
+    echo "updated";
+}
+
+
+// ========== REMOVE ITEM ==========
+if ($action === 'remove') {
+    if (isset($_SESSION['cart'][$id])) {
+        unset($_SESSION['cart'][$id]);
+        $_SESSION['cart'] = array_values($_SESSION['cart']); // ترتيب من جديد
+    }
+    echo "removed";
+}
+
+
+// ========== SELECT / UNSELECT ITEM ==========
+if ($action === 'select') {
+    if (isset($_SESSION['cart'][$id])) {
+        $_SESSION['cart'][$id]['selected'] = 
+            !($_SESSION['cart'][$id]['selected'] ?? false);
+    }
+    exit;
+}
